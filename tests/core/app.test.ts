@@ -1628,4 +1628,16 @@ describe('App settings', () => {
     await fetch('/home').expect(200)
     await fetch('/main').expect(200)
   })
+  it('should return 400 for a malformed URI that triggers a URIError', async () => {
+    const app = new App()
+
+    app.get('/:id', (req, res) => {
+      res.send(`id=${req.params.id}`)
+    })
+
+    const server = app.listen()
+    const fetch = makeFetch(server)
+
+    await fetch('/%E0%A4%A').expectStatus(400)
+  })
 })

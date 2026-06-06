@@ -41,4 +41,34 @@ describe('jsonp', () => {
           '});'
       )
   })
+
+  it('should use custom callback name', async () => {
+    const { fetch } = InitAppAndTest((req, res) => jsonp(req, res)({ ok: true }, { callbackName: 'cb' }))
+
+    await fetch('/?cb=myFunc')
+      .expect('Content-Type', 'text/javascript; charset=utf-8')
+      .expect(200, '/**/ typeof myFunc === \'function\' && myFunc({"ok":true});')
+  })
+
+  it('should not use jsonp when callback query param is empty', async () => {
+    const { fetch } = InitAppAndTest((req, res) => jsonp(req, res)({ ok: true }))
+
+    await fetch('/?callback=').expect('Content-Type', 'application/json; charset=utf-8').expect(200, '{"ok":true}')
+  })
+
+  it('should use replacer option', async () => {
+    const { fetch } = InitAppAndTest((req, res) =>
+      jsonp(req, res)({ a: 1, b: 2 }, { replacer: (key, val) => (key === 'b' ? undefined : val) })
+    )
+
+    await fetch('/').expect(200, '{"a":1}')
+  })
+
+  it('should strip invalid callback characters', async () => {
+    const { fetch } = InitAppAndTest((req, res) => jsonp(req, res)({ ok: true }))
+
+    await fetch('/?callback=my<script>Func')
+      .expect('Content-Type', 'text/javascript; charset=utf-8')
+      .expect(200, '/**/ typeof myscriptFunc === \'function\' && myscriptFunc({"ok":true});')
+  })
 })

@@ -30,4 +30,32 @@ describe('forwarded(req)', () => {
 
     expect(forwarded(req)).toEqual(['127.0.0.1', '10.0.0.1', '10.0.0.2'])
   })
+  it('should handle single forwarded address', () => {
+    const req = createReq('127.0.0.1', {
+      'x-forwarded-for': '10.0.0.1'
+    }) as IncomingMessage
+
+    expect(forwarded(req)).toEqual(['127.0.0.1', '10.0.0.1'])
+  })
+  it('should handle empty X-Forwarded-For header', () => {
+    const req = createReq('127.0.0.1', {
+      'x-forwarded-for': ''
+    }) as IncomingMessage
+
+    expect(forwarded(req)).toEqual(['127.0.0.1'])
+  })
+  it('should handle IPv6 addresses', () => {
+    const req = createReq('::1', {
+      'x-forwarded-for': '2001:db8::1, ::ffff:10.0.0.1'
+    }) as IncomingMessage
+
+    expect(forwarded(req)).toEqual(['::1', '::ffff:10.0.0.1', '2001:db8::1'])
+  })
+  it('should handle trailing whitespace and commas', () => {
+    const req = createReq('127.0.0.1', {
+      'x-forwarded-for': '10.0.0.1, '
+    }) as IncomingMessage
+
+    expect(forwarded(req)).toEqual(['127.0.0.1', '10.0.0.1'])
+  })
 })

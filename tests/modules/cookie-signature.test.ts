@@ -17,4 +17,17 @@ describe('.unsign(val, secret)', () => {
     expect(cookie.unsign(val, 'tobiiscool')).toBe('hello')
     expect(cookie.unsign(val, 'luna')).toBe(false)
   })
+  it('should handle empty string value', () => {
+    const val = cookie.sign('', 'secret')
+    expect(cookie.unsign(val, 'secret')).toBe('')
+  })
+  it('should handle values containing dots', () => {
+    const val = cookie.sign('hello.world', 'secret')
+    expect(cookie.unsign(val, 'secret')).toBe('hello.world')
+  })
+  it('should return false for tampered value', () => {
+    const val = cookie.sign('hello', 'secret')
+    const tampered = `tampered${val.slice(5)}`
+    expect(cookie.unsign(tampered, 'secret')).toBe(false)
+  })
 })

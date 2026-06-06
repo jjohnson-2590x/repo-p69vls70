@@ -310,5 +310,32 @@ describe('Negotiator', () => {
       const negotiator = new Negotiator({ headers: { accept: ['text/html', 'application/json'] } })
       expect(negotiator.mediaTypes()).toEqual(['text/html', 'application/json'])
     })
+
+    it('should break ties by original order when quality and specificity are equal', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/html, text/plain' }))
+      expect(negotiator.mediaTypes(['text/plain', 'text/html'])).toEqual(['text/html', 'text/plain'])
+    })
+
+    it('should match when accept param is empty and provided param is also absent', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/html;level=, application/json' }))
+      expect(negotiator.mediaTypes(['text/html;level='])).toEqual(['text/html;level='])
+    })
+  })
+
+  describe('tiebreaker ordering', () => {
+    it('should use index as final tiebreaker for charsets with equal quality', () => {
+      const negotiator = new Negotiator(createRequest({ 'accept-charset': 'utf-8, iso-8859-1' }))
+      expect(negotiator.charsets(['utf-8', 'iso-8859-1'])).toEqual(['utf-8', 'iso-8859-1'])
+    })
+
+    it('should use index as final tiebreaker for encodings with equal quality', () => {
+      const negotiator = new Negotiator(createRequest({ 'accept-encoding': 'gzip, deflate' }))
+      expect(negotiator.encodings(['deflate', 'gzip'])).toEqual(['gzip', 'deflate'])
+    })
+
+    it('should use index as final tiebreaker for languages with equal quality', () => {
+      const negotiator = new Negotiator(createRequest({ 'accept-language': 'en, fr' }))
+      expect(negotiator.languages(['fr', 'en'])).toEqual(['en', 'fr'])
+    })
   })
 })
